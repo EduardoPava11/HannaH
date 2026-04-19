@@ -56,7 +56,7 @@
 		05E432079065C73B7B1E32D1 /* PyramidEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PyramidEngine.swift; sourceTree = "<group>"; };
 		0B3AD9FFBF29B0A212DFED97 /* GIFEncoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GIFEncoderTests.swift; sourceTree = "<group>"; };
 		1DB30D361465BC3707A36A23 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		21DDD365B41175AFD3B7EB15 /* HannaH.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HannaH.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		21DDD365B41175AFD3B7EB15 /* HannaH.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HannaH.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		23A1D1CF31DBF3599F5F67EF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		40333B14565566C073F61FF4 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
 		50A3B923415FB345F14E5018 /* ScoresHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoresHUD.swift; sourceTree = "<group>"; };
@@ -364,6 +364,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9WANULVN2G;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HannaH/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -384,6 +385,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 9WANULVN2G;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HannaH/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

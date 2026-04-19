@@ -1,0 +1,12 @@
+packages:
+  hannah-spec/
+  hannah-geom/
+  hannah-tui/
+
+tests: True
+
+package hannah-spec
+  ghc-options: -Wall -Wunused-packages -Wincomplete-uni-patterns -Wredundant-constraints
+
+package hannah-geom
+  ghc-options: -Wall -Wunused-packages -Wincomplete-uni-patterns -Wredundant-constraints

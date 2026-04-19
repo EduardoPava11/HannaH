@@ -1,0 +1,58 @@
+cabal-version:      3.0
+name:               hannah-tui
+version:            0.1.0.0
+synopsis:           Brick TUI for the HannaH pyramid cascade & fingerprint
+description:
+  Terminal UI matching the 2D aesthetic of the HannaH iOS app (Apple
+  Glass). Three modes: view (static), explore (three-pane), cascade
+  (animated). Renders via half-block Unicode, with Sixel and Kitty as
+  higher-fidelity options when the host terminal supports them.
+license:            MIT
+author:             Eduardo Pava
+maintainer:         maxypava@gmail.com
+build-type:         Simple
+
+common warnings
+  ghc-options:      -Wall -Wunused-packages -Wincomplete-uni-patterns
+
+common deps
+  default-language: Haskell2010
+  default-extensions:
+    BangPatterns
+    DeriveFunctor
+    DeriveGeneric
+    LambdaCase
+    OverloadedStrings
+    RecordWildCards
+    ScopedTypeVariables
+  build-depends:
+      base          >= 4.18  && < 5
+    , vector        >= 0.13  && < 0.14
+    , linear        >= 1.22  && < 1.24
+    , text          >= 2.0   && < 2.2
+    , brick             >= 2.3   && < 2.10
+    , vty               >= 6.0   && < 6.5
+    , vty-crossplatform >= 0.4   && < 0.6
+
+library
+  import:           warnings, deps
+  hs-source-dirs:   src
+  exposed-modules:
+    Hannah.TUI.Theme
+    Hannah.TUI.Render.Blocks
+    Hannah.TUI.Widgets.Fingerprint
+    Hannah.TUI.Widgets.Palette
+    Hannah.TUI.Widgets.Histogram
+    Hannah.TUI.Views.ViewMode
+    Hannah.TUI.App
+  build-depends:
+      hannah-spec   >= 0.1
+    , hannah-geom   >= 0.1
+
+executable hannah-tui
+  import:           warnings, deps
+  hs-source-dirs:   app
+  main-is:          Main.hs
+  build-depends:
+      hannah-tui
+    , hannah-spec
