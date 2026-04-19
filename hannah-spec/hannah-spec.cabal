@@ -1,0 +1,121 @@
+cabal-version:      3.0
+name:               hannah-spec
+version:            0.1.0.0
+synopsis:           Physics-grounded HannaH spec: DNG RAW -> 4D (R,G,B,T) GIF
+description:
+  Pure-Haskell mathematical specification of the HannaH iPhone app's
+  pipeline. Every stage is grounded in sensor physics (Bayer wavelengths,
+  Poisson photon statistics, Heisenberg bounds) and carries propagated
+  uncertainty from DNG photosite to GIF palette index. Library + reference
+  executable + QuickCheck laws + golden JSON vectors.
+license:            MIT
+author:             Eduardo Pava
+maintainer:         maxypava@gmail.com
+build-type:         Simple
+
+common warnings
+  ghc-options:      -Wall -Wunused-packages -Wincomplete-uni-patterns
+
+common deps
+  default-language: Haskell2010
+  default-extensions:
+    BangPatterns
+    DeriveFunctor
+    DeriveGeneric
+    GADTs
+    KindSignatures
+    LambdaCase
+    OverloadedStrings
+    RecordWildCards
+    ScopedTypeVariables
+    StandaloneDeriving
+    TupleSections
+  build-depends:
+      base          >= 4.18  && < 5
+    , bytestring    >= 0.11  && < 0.13
+    , binary        >= 0.8   && < 0.9
+    , vector        >= 0.13  && < 0.14
+
+library
+  import:           warnings, deps
+  hs-source-dirs:   src
+  exposed-modules:
+    Hannah.Sensor.Uncertainty
+    Hannah.Sensor.Physics
+    Hannah.Sensor.Noise
+    Hannah.Sensor.Anscombe
+    Hannah.Bayer
+    Hannah.Time
+    Hannah.DNG
+    Hannah.Pyramid
+    Hannah.Tesseract
+    Hannah.Palette
+    Hannah.GIF
+    Hannah.Pipeline
+    Hannah.Oklab
+    Hannah.Bayer.Dither
+    Hannah.ColorDouble
+    Hannah.ColorDouble.KMeans
+    Hannah.ColorDouble.PCA
+    Hannah.ColorDouble.Coproduct
+    Hannah.Fingerprint
+    Hannah.PaletteSpine
+    Hannah.Compose
+    Hannah.BinomialBeauty
+    Hannah.FingerprintHistogram
+    Hannah.BinomialEMD
+    Hannah.BirkhoffBinomial
+    Hannah.MapElitesBinomial
+    Hannah.Laws.Physics
+    Hannah.Laws.Noise
+    Hannah.Laws.Uncertainty
+    Hannah.Laws.Bayer
+    Hannah.Laws.Tesseract
+    Hannah.Laws.Pyramid
+    Hannah.Laws.Palette
+    Hannah.Laws.Pipeline
+    Hannah.Laws.Oklab
+    Hannah.Laws.BayerDither
+    Hannah.Laws.ColorDouble
+    Hannah.Laws.Fingerprint
+    Hannah.Laws.PaletteSpine
+    Hannah.Laws.BinomialBeauty
+  build-depends:
+      JuicyPixels   >= 3.3   && < 3.4
+    , QuickCheck    >= 2.14  && < 2.16
+
+executable hannah-spec-run
+  import:           warnings, deps
+  hs-source-dirs:   app
+  main-is:          Main.hs
+  build-depends:
+      hannah-spec
+    , optparse-applicative >= 0.17 && < 0.19
+
+executable hannah-spec-mkfixture
+  import:           warnings, deps
+  hs-source-dirs:   fixtures
+  main-is:          Gen.hs
+  build-depends:
+      hannah-spec
+    , directory            >= 1.3  && < 1.4
+
+executable hannah-spec-golden
+  import:           warnings, deps
+  hs-source-dirs:   golden
+  main-is:          Main.hs
+  build-depends:
+      hannah-spec
+    , aeson                >= 2.1  && < 2.3
+    , aeson-pretty         >= 0.8  && < 0.9
+    , directory            >= 1.3  && < 1.4
+    , filepath             >= 1.4  && < 1.5
+
+test-suite spec
+  import:           warnings, deps
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Spec.hs
+  build-depends:
+      hannah-spec
+    , QuickCheck    >= 2.14  && < 2.16
