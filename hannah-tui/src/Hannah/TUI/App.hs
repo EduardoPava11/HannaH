@@ -5,6 +5,7 @@ module Hannah.TUI.App
   , runMode
   ) where
 
+import Hannah.TUI.Views.ExploreMode (runExploreMode)
 import Hannah.TUI.Views.ViewMode (runViewMode)
 
 data Mode = ModeView | ModeExplore | ModeCascade
@@ -18,5 +19,6 @@ parseMode _             = ModeView
 
 runMode :: Mode -> IO ()
 runMode ModeView    = runViewMode
-runMode ModeExplore = putStrLn "explore mode: not yet implemented (Phase T3)"
-runMode ModeCascade = putStrLn "cascade mode: not yet implemented (Phase T5)"
+runMode ModeExplore = runExploreMode
+runMode ModeCascade = runExploreMode   -- cascade is now a play mode inside Explore
+

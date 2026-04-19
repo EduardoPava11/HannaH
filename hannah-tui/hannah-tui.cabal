@@ -33,6 +33,7 @@ common deps
     , brick             >= 2.3   && < 2.10
     , vty               >= 6.0   && < 6.5
     , vty-crossplatform >= 0.4   && < 0.6
+    , microlens         >= 0.4   && < 0.5
 
 library
   import:           warnings, deps
@@ -43,7 +44,11 @@ library
     Hannah.TUI.Widgets.Fingerprint
     Hannah.TUI.Widgets.Palette
     Hannah.TUI.Widgets.Histogram
+    Hannah.TUI.Widgets.CubeSliceView
+    Hannah.TUI.Widgets.CircleView
+    Hannah.TUI.Widgets.CascadeProgress
     Hannah.TUI.Views.ViewMode
+    Hannah.TUI.Views.ExploreMode
     Hannah.TUI.App
   build-depends:
       hannah-spec   >= 0.1

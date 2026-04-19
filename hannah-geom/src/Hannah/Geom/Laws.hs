@@ -9,6 +9,8 @@ import Hannah.ColorDouble
 import Hannah.Geom.Antipode
 import Hannah.Geom.ChromPlane
 import Hannah.Geom.Circles
+import Hannah.Geom.CubeSlice
+import Hannah.Geom.Frames64
 import Hannah.Geom.GamutPolygon
 import Hannah.Geom.MidCircleCascade
 import Hannah.Oklab
@@ -29,6 +31,12 @@ laws =
      property prop_projectUnproject)
   , ("Gamut hexagon for 1/3 < t < 2/3 has 6 vertices",
      property prop_hexagonVertexCount)
+  , ("G6: frames64 always has length 64",
+     property prop_frames64Length)
+  , ("G7: framePositions strictly monotonic in (0, 1)",
+     property prop_framePositionsMonotonic)
+  , ("G8: renderSlice (R/G/B axes) produces a square plane",
+     withMaxSuccess 10 prop_renderSliceSquare)
   ]
 
 -- | Keep the test lightness strictly inside (0,1) so the gamut is
@@ -113,3 +121,23 @@ prop_projectUnproject = forAll genRGB $ \p ->
 prop_hexagonVertexCount :: Property
 prop_hexagonVertexCount = forAll (choose (0.35, 0.65)) $ \t ->
   V.length (gamutVertices (gamutAt t)) == 6
+
+prop_frames64Length :: Property
+prop_frames64Length = property $
+  all (\axis -> V.length (frames64 axis) == frameCount)
+      [AxisR, AxisG, AxisB, AxisDiagonal]
+
+prop_framePositionsMonotonic :: Property
+prop_framePositionsMonotonic = property $
+  let xs = V.toList framePositions
+      pairs = zip xs (drop 1 xs)
+  in all (\(a, b) -> b > a && a > 0 && b < 1) pairs
+
+prop_renderSliceSquare :: Property
+prop_renderSliceSquare =
+  forAll (elements [AxisR, AxisG, AxisB]) $ \axis ->
+  forAll (choose (0.1, 0.9)) $ \t ->
+  forAll (elements [4, 8, 16 :: Int]) $ \side ->
+    let p = renderSlice side (FrameDesc axis t)
+    in planeW p == side && planeH p == side
+       && V.length (planeData p) == side * side
