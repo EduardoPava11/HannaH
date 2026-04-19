@@ -34,12 +34,14 @@ common deps
     , vty               >= 6.0   && < 6.5
     , vty-crossplatform >= 0.4   && < 0.6
     , microlens         >= 0.4   && < 0.5
+    , containers        >= 0.6   && < 0.8
 
 library
   import:           warnings, deps
   hs-source-dirs:   src
   exposed-modules:
     Hannah.TUI.Theme
+    Hannah.TUI.Panel
     Hannah.TUI.Render.Blocks
     Hannah.TUI.Widgets.Fingerprint
     Hannah.TUI.Widgets.Palette

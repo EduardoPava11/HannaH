@@ -28,7 +28,7 @@ data St = St { stFp :: !Fingerprint }
 
 draw :: St -> [B.Widget Name]
 draw s =
-  [ B.withAttr attrChrome $
+  [ B.withAttr attrPrimary $
       center $ B.vBox
         [ B.str "HannaH — View Mode"
         , B.padTop (B.Pad 1) $

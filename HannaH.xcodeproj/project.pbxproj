@@ -20,6 +20,7 @@
 		7238AA4261EEF99E90B241F2 /* GIFEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38E53397234EFCD808CD8A1 /* GIFEncoder.swift */; };
 		79312318E2345B77FEFA4DFD /* Downsample.metal in Sources */ = {isa = PBXBuildFile; fileRef = EE7BA9C69AD1EA37FCB7E81A /* Downsample.metal */; };
 		87555D7505BFEFBE22F02BF3 /* GameMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0B4AFDA4F95B4DEB826B3E2 /* GameMode.swift */; };
+		91598AB97A2BBB3B9F8AF6B4 /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30B1101F95D846C636DFC7DE /* Tokens.swift */; };
 		96D936A7CC8D5B87564BFA2F /* HannaHApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3A703C264D5B23780B63D2 /* HannaHApp.swift */; };
 		9D86F216A019969807784668 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA0C906D792051E185F77A8 /* AppEnvironment.swift */; };
 		9F3D41461C26BF5CC6D0AF15 /* Snap.metal in Sources */ = {isa = PBXBuildFile; fileRef = 9B44E99E04D51488B36DE59F /* Snap.metal */; };
@@ -56,8 +57,9 @@
 		05E432079065C73B7B1E32D1 /* PyramidEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PyramidEngine.swift; sourceTree = "<group>"; };
 		0B3AD9FFBF29B0A212DFED97 /* GIFEncoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GIFEncoderTests.swift; sourceTree = "<group>"; };
 		1DB30D361465BC3707A36A23 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		21DDD365B41175AFD3B7EB15 /* HannaH.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HannaH.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		21DDD365B41175AFD3B7EB15 /* HannaH.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HannaH.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		23A1D1CF31DBF3599F5F67EF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		30B1101F95D846C636DFC7DE /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
 		40333B14565566C073F61FF4 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
 		50A3B923415FB345F14E5018 /* ScoresHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoresHUD.swift; sourceTree = "<group>"; };
 		69ADA517AB8B20588CB7A9DC /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
@@ -106,6 +108,14 @@
 				0091450C6DAB95036CD41911 /* RingBufferTests.swift */,
 			);
 			path = HannaHTests;
+			sourceTree = "<group>";
+		};
+		27CDF524CA27095F673A8BB7 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				30B1101F95D846C636DFC7DE /* Tokens.swift */,
+			);
+			path = Design;
 			sourceTree = "<group>";
 		};
 		5185C479A8EEF1EA85EFC4EE /* Shaders */ = {
@@ -200,6 +210,14 @@
 			path = Metal;
 			sourceTree = "<group>";
 		};
+		DC4B077DD60392E785515AB6 /* HannaH */ = {
+			isa = PBXGroup;
+			children = (
+				27CDF524CA27095F673A8BB7 /* Design */,
+			);
+			path = HannaH;
+			sourceTree = "<group>";
+		};
 		E58EA31B29E100C665B22DE4 /* Pyramid */ = {
 			isa = PBXGroup;
 			children = (
@@ -219,6 +237,7 @@
 				5C485B1731832E1A52D71D4F /* Camera */,
 				CFF1E7DDE33C5950561961CF /* Game */,
 				0675F1CDF9E89E0AD0628036 /* GIF */,
+				DC4B077DD60392E785515AB6 /* HannaH */,
 				DB3C8394ACDF63079DDB43D4 /* Metal */,
 				C9F300171382AB6F0F07194B /* Parity */,
 				E58EA31B29E100C665B22DE4 /* Pyramid */,
@@ -333,6 +352,7 @@
 				3D348F5AAD02FD4E485ABE92 /* PyramidEngine.swift in Sources */,
 				E6B84CCE1C5EF87D47CED914 /* ScoresHUD.swift in Sources */,
 				9F3D41461C26BF5CC6D0AF15 /* Snap.metal in Sources */,
+				91598AB97A2BBB3B9F8AF6B4 /* Tokens.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -364,7 +384,6 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 9WANULVN2G;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HannaH/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -385,7 +404,6 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 9WANULVN2G;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = HannaH/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

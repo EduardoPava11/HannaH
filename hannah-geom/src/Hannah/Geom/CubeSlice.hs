@@ -24,7 +24,7 @@ import Hannah.Geom.GamutPolygon (gamutAt, gamutContains)
 import Hannah.Oklab
 
 data CubeAxis = AxisR | AxisG | AxisB | AxisDiagonal
-  deriving (Eq, Show, Enum, Bounded)
+  deriving (Eq, Ord, Show, Enum, Bounded)
 
 data FrameDesc = FrameDesc
   { frameAxis :: !CubeAxis
