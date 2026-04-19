@@ -41,6 +41,7 @@ library
     Hannah.Geom.MidCircleCascade
     Hannah.Geom.CubeSlice
     Hannah.Geom.Frames64
+    Hannah.Geom.Metrics
     Hannah.Geom.Laws
   build-depends:
       hannah-spec   >= 0.1

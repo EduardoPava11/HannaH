@@ -12,8 +12,10 @@ import Hannah.Geom.Circles
 import Hannah.Geom.CubeSlice
 import Hannah.Geom.Frames64
 import Hannah.Geom.GamutPolygon
+import Hannah.Geom.Metrics
 import Hannah.Geom.MidCircleCascade
 import Hannah.Oklab
+import Linear (V2 (..))
 
 laws :: [(String, Property)]
 laws =
@@ -37,6 +39,14 @@ laws =
      property prop_framePositionsMonotonic)
   , ("G8: renderSlice (R/G/B axes) produces a square plane",
      withMaxSuccess 10 prop_renderSliceSquare)
+  , ("M1: gamutArea > 0 for non-degenerate gamuts",
+     property prop_areaPositive)
+  , ("M2: isoperimetric compactness ≤ 1",
+     property prop_compactnessBounded)
+  , ("M3: polar round-trip identity",
+     property prop_polarRoundtrip)
+  , ("M4: toDegrees · toRadians = id",
+     property prop_degRadRoundtrip)
   ]
 
 -- | Keep the test lightness strictly inside (0,1) so the gamut is
@@ -141,3 +151,23 @@ prop_renderSliceSquare =
     let p = renderSlice side (FrameDesc axis t)
     in planeW p == side && planeH p == side
        && V.length (planeData p) == side * side
+
+prop_areaPositive :: Property
+prop_areaPositive = forAll (choose (0.1, 0.9)) $ \t ->
+  gamutArea (gamutAt t) > 0
+
+prop_compactnessBounded :: Property
+prop_compactnessBounded = forAll (choose (0.1, 0.9)) $ \t ->
+  let c = gamutCompactness (gamutAt t)
+  in c >= 0 && c <= 1 + 1e-9
+
+prop_polarRoundtrip :: Property
+prop_polarRoundtrip =
+  forAll (choose (-0.4, 0.4)) $ \u ->
+  forAll (choose (-0.4, 0.4)) $ \v ->
+  let V2 u' v' = fromPolar (polar (V2 u v))
+  in abs (u - u') < 1e-12 && abs (v - v') < 1e-12
+
+prop_degRadRoundtrip :: Property
+prop_degRadRoundtrip = forAll (choose (-360, 360)) $ \d ->
+  abs (d - toDegrees (toRadians d)) < 1e-12

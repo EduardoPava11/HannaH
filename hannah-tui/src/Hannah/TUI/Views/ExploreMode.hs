@@ -45,6 +45,8 @@ import Hannah.Geom.MidCircleCascade (MidCircleHistSplit (..),
                                      oklabToPlane)
 import Hannah.Oklab
 
+import Hannah.TUI.Widgets.MathLab (MathSnapshot (..), mathLab)
+
 import Hannah.TUI.Panel
 import Hannah.TUI.Theme
 import Hannah.TUI.Widgets.CircleView (circleView)
@@ -83,6 +85,7 @@ data St = St
   , stSlice    :: !(Plane Oklab)
   , stFp       :: !Fingerprint
   , stFpCache  :: !(Map.Map (CubeAxis, Int) Fingerprint)
+  , stMathView :: !Bool        -- ^ Tab toggles: False = palette/circles; True = MathLab
   }
 
 listLens :: Lens' St (L.List Name FrameDesc)
@@ -191,7 +194,12 @@ slicePanel s =
       cubeSliceWidget 48 22 (stSlice s) (currentOverlay s)
 
 rightColumn :: St -> B.Widget Name
-rightColumn s =
+rightColumn s
+  | stMathView s = mathColumn s
+  | otherwise    = paletteColumn s
+
+paletteColumn :: St -> B.Widget Name
+paletteColumn s =
   B.hLimit 44 $ panel "Palette · Circles" $
     B.vBox
       [ B.padAll 1 $ paletteRibbon 0
@@ -202,6 +210,33 @@ rightColumn s =
           Nothing -> B.padAll 1 $ dim
             "Circles appear on the\nDiagonal axis (press x)."
       ]
+
+mathColumn :: St -> B.Widget Name
+mathColumn s =
+  B.hLimit 54 $ panelAxis (stAxis s) "Math Lab" $
+    case mathSnapshot s of
+      Just snap -> mathLab 52 24 snap
+      Nothing   -> B.padAll 2 (dim "No frame selected.")
+
+-- Build a MathSnapshot from the current state. Uses the first palette
+-- color as "parent" (the user can change palette depth with 1-6).
+mathSnapshot :: St -> Maybe MathSnapshot
+mathSnapshot s = do
+  (_, fd) <- L.listSelectedElement (stList s)
+  let t = frameT fd
+      g = gamutAt t
+      pal = truncatedPalette (stLevel s) (fpPalette (stFp s))
+      parent = if V.null pal then Oklab 0.5 0 0 else V.head pal
+      pc  = oklabToPlane parent
+      lrgb = oklabToLinear parent
+  Just MathSnapshot
+    { msT            = t
+    , msGamut        = g
+    , msPalette      = pal
+    , msParentOklab  = parent
+    , msParentPlane  = pc
+    , msParentLinRGB = lrgb
+    }
 
 bottomRow :: St -> B.Widget Name
 bottomRow s =
@@ -253,6 +288,7 @@ footer s =
         , kbdHint "a"     "auto"
         , kbdHint "space" "pause"
         , kbdHint "x"     "axis"
+        , kbdHint "tab"   "math"
         , kbdHint "q"     "quit"
         ]
     ]
@@ -280,6 +316,10 @@ handle (B.VtyEvent ev) = case ev of
   V.EvKey (V.KChar 'a') _ -> B.modify toggleAuto
   V.EvKey (V.KChar ' ') _ -> B.modify toggleAuto
   V.EvKey (V.KChar 'x') _ -> cycleAxis
+  V.EvKey (V.KChar '\t') _ ->
+    B.modify (\s -> s { stMathView = not (stMathView s) })
+  V.EvKey V.KBackTab _ ->
+    B.modify (\s -> s { stMathView = not (stMathView s) })
   V.EvKey (V.KChar c)   _
     | c `elem` ("123456" :: String) ->
         B.modify (\s -> s { stLevel = read [c] })
@@ -352,6 +392,7 @@ runExploreMode = do
                          (planeGenerate 16 16 (\_ _ -> 0))
                          (V.replicate 64 (Oklab 0 0 0))
         , stFpCache  = Map.empty
+        , stMathView = False
         }
   void $ M.customMain vty vtyBuilder (Just chan) appDef initial
 

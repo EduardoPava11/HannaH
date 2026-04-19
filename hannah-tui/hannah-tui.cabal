@@ -49,6 +49,9 @@ library
     Hannah.TUI.Widgets.CubeSliceView
     Hannah.TUI.Widgets.CircleView
     Hannah.TUI.Widgets.CascadeProgress
+    Hannah.TUI.Widgets.FunctionPlot
+    Hannah.TUI.Widgets.MatrixView
+    Hannah.TUI.Widgets.MathLab
     Hannah.TUI.Views.ViewMode
     Hannah.TUI.Views.ExploreMode
     Hannah.TUI.App
