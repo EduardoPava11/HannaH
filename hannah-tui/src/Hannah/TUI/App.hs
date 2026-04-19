@@ -6,19 +6,22 @@ module Hannah.TUI.App
   ) where
 
 import Hannah.TUI.Views.ExploreMode (runExploreMode)
+import Hannah.TUI.Views.StudioMode (runStudioMode)
 import Hannah.TUI.Views.ViewMode (runViewMode)
 
-data Mode = ModeView | ModeExplore | ModeCascade
+data Mode = ModeView | ModeExplore | ModeCascade | ModeStudio
   deriving (Eq, Show)
 
 parseMode :: [String] -> Mode
 parseMode ("view":_)    = ModeView
 parseMode ("explore":_) = ModeExplore
 parseMode ("cascade":_) = ModeCascade
-parseMode _             = ModeView
+parseMode ("studio":_)  = ModeStudio
+parseMode _             = ModeExplore     -- explore is the best default
 
 runMode :: Mode -> IO ()
 runMode ModeView    = runViewMode
 runMode ModeExplore = runExploreMode
-runMode ModeCascade = runExploreMode   -- cascade is now a play mode inside Explore
+runMode ModeCascade = runExploreMode
+runMode ModeStudio  = runStudioMode
 

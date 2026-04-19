@@ -4,11 +4,14 @@ import Test.QuickCheck
 import System.Exit (exitFailure, exitSuccess)
 import Control.Monad (foldM)
 
+import qualified Hannah.Animation.Laws as LAnim
 import qualified Hannah.Geom.Laws as LGeom
 
 allLaws :: [(String, [(String, Property)])]
 allLaws =
-  [ ("Geom", LGeom.laws) ]
+  [ ("Geom",      LGeom.laws)
+  , ("Animation", LAnim.laws)
+  ]
 
 runOne :: String -> (String, Property) -> IO Bool
 runOne group (name, p) = do

@@ -42,6 +42,11 @@ library
     Hannah.Geom.CubeSlice
     Hannah.Geom.Frames64
     Hannah.Geom.Metrics
+    Hannah.Animation.Ease
+    Hannah.Animation.Timeline
+    Hannah.Animation.Catalog
+    Hannah.Animation.FourFrames
+    Hannah.Animation.Laws
     Hannah.Geom.Laws
   build-depends:
       hannah-spec   >= 0.1

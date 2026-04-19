@@ -35,6 +35,8 @@ common deps
     , vty-crossplatform >= 0.4   && < 0.6
     , microlens         >= 0.4   && < 0.5
     , containers        >= 0.6   && < 0.8
+    , time              >= 1.12  && < 1.15
+    , hannah-geom       >= 0.1
 
 library
   import:           warnings, deps
@@ -54,6 +56,7 @@ library
     Hannah.TUI.Widgets.MathLab
     Hannah.TUI.Views.ViewMode
     Hannah.TUI.Views.ExploreMode
+    Hannah.TUI.Views.StudioMode
     Hannah.TUI.App
   build-depends:
       hannah-spec   >= 0.1
