@@ -53,6 +53,7 @@ executable hannah-tui
   import:           warnings, deps
   hs-source-dirs:   app
   main-is:          Main.hs
+  ghc-options:      -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       hannah-tui
     , hannah-spec

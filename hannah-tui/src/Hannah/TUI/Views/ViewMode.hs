@@ -5,7 +5,6 @@ module Hannah.TUI.Views.ViewMode
   , sampleFingerprint
   ) where
 
-import qualified Data.Vector as V
 import qualified Brick as B
 import qualified Brick.Main as M
 import Brick.Widgets.Center (center, hCenter)
@@ -22,7 +21,7 @@ import Hannah.TUI.Theme
 import Hannah.TUI.Widgets.Fingerprint (fingerprintWidget)
 import Hannah.TUI.Widgets.Palette (paletteRibbon)
 
-data Name = FingerprintName | PaletteName
+data Name = FingerprintName
   deriving (Eq, Ord, Show)
 
 data St = St { stFp :: !Fingerprint }
