@@ -8,6 +8,7 @@ final class AppEnvironment {
     var showFingerprintOverlay: Bool = false
     var showPaletteRibbon: Bool = false
     var capturedSnapshot: CaptureSnapshot?
+    var liveFingerprint: Fingerprint?
     var lastError: String?
 
     let cameraManager: CameraManager

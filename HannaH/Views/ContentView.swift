@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppEnvironment.self) private var env
     @State private var previewEngine: PreviewEngine?
+    @State private var pyramidEngine: PyramidEngine?
     @State private var isCapturing = false
 
     var body: some View {
@@ -19,16 +20,18 @@ struct ContentView: View {
                 HStack(alignment: .top) {
                     Spacer()
                     if env.showFingerprintOverlay {
-                        FingerprintOverlay(fingerprint: .empty)
+                        FingerprintOverlay(fingerprint: env.liveFingerprint ?? .empty)
                             .padding(.top, 40)
                             .padding(.trailing, 16)
                     }
                 }
                 Spacer()
                 if env.showPaletteRibbon {
-                    PaletteRibbon(palette: OklabPalette(
-                        colors: Array(repeating: .zero, count: 256)))
-                        .padding(.horizontal, 12)
+                    PaletteRibbon(
+                        palette: env.liveFingerprint?.palette
+                            ?? OklabPalette(colors: Array(repeating: .zero, count: 64))
+                    )
+                    .padding(.horizontal, 12)
                 }
                 CaptureControls(onCapture: { capture() })
                     .padding(.bottom, 24)
@@ -44,7 +47,10 @@ struct ContentView: View {
 
     private func startSession() async {
         previewEngine = PreviewEngine(metal: env.metal)
+        pyramidEngine = PyramidEngine(metal: env.metal)
         await env.cameraManager.start(with: env.cameraConfig)
+
+        // Preview pump @30fps
         Task.detached { [env] in
             while !Task.isCancelled {
                 if let frame = await env.cameraManager.ringActor.latestFrame() {
@@ -53,6 +59,29 @@ struct ContentView: View {
                     }
                 }
                 try? await Task.sleep(for: .milliseconds(33))
+            }
+        }
+
+        // Pyramid pump @5fps (Phase 3: live fingerprint update)
+        Task.detached { [env] in
+            while !Task.isCancelled {
+                if
+                    let frame = await env.cameraManager.ringActor.latestFrame(),
+                    await MainActor.run(body: { pyramidEngine }) != nil
+                {
+                    let result = await MainActor.run { () -> PyramidEngine.Result? in
+                        pyramidEngine?.run(on: frame.buffer)
+                    }
+                    if let result {
+                        await MainActor.run {
+                            env.liveFingerprint = Fingerprint(
+                                indices: result.indices,
+                                palette: result.palette
+                            )
+                        }
+                    }
+                }
+                try? await Task.sleep(for: .milliseconds(200))
             }
         }
     }
