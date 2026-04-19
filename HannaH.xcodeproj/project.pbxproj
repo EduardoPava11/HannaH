@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		060AB239B3A95F02D29C3BD7 /* GIFEncoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3AD9FFBF29B0A212DFED97 /* GIFEncoderTests.swift */; };
 		0C96A2475B9973E81541ACDF /* CoproductParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72C0B72143F6C191BC2E5D6D /* CoproductParityTests.swift */; };
 		1504A5E533B2E0992879B3A3 /* Compose.metal in Sources */ = {isa = PBXBuildFile; fileRef = 743E453C98EFE353266029FD /* Compose.metal */; };
 		2C3AFB3B25B25BACA55024BE /* CameraPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = D81471BD99D0D6583DE9CCFE /* CameraPreview.swift */; };
@@ -29,12 +30,14 @@
 		B862DB9C8D9DD453AB4AB0EB /* Oklab.metal in Sources */ = {isa = PBXBuildFile; fileRef = E02BEBD1ABC11C599E1B9277 /* Oklab.metal */; };
 		C2DF3953B2BBEF8FAA073850 /* ColorDouble.metal in Sources */ = {isa = PBXBuildFile; fileRef = FA168E73B72C061EAC1BD60F /* ColorDouble.metal */; };
 		C480827FEB9845F0615150B9 /* CameraConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD4091E548C8385A83212D1E /* CameraConfig.swift */; };
+		C4C2A3CC428C87C8E6F00E11 /* Beauty.swift in Sources */ = {isa = PBXBuildFile; fileRef = D504EB40C77F3989EBA4792D /* Beauty.swift */; };
 		C670712B7AEBCB89F5A4D7F0 /* MetalContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AF7A086B9E3BD4A6A94252C /* MetalContext.swift */; };
 		CD5480C881A3E0C231B97504 /* FrameRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0B272D40436AAF3388F3557 /* FrameRing.swift */; };
 		CF4DDAA4BDAEAC3DB2BE3166 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A1D1CF31DBF3599F5F67EF /* ContentView.swift */; };
 		CFB1F5B63D133B9BD23069D9 /* PaletteRibbon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791822C092F1075D21B0D9F6 /* PaletteRibbon.swift */; };
 		D72571073EB59E6971172BD8 /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40333B14565566C073F61FF4 /* CameraManager.swift */; };
 		E4382D790846FC8937BFBB5A /* GoldenFixtureLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5817EEC4AFFCC45789A3B2 /* GoldenFixtureLoader.swift */; };
+		E6B84CCE1C5EF87D47CED914 /* ScoresHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A3B923415FB345F14E5018 /* ScoresHUD.swift */; };
 		E9803A5B41EB5E0FDDE3A4E2 /* CaptureControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 923651CF9E6CB19985A3B4E6 /* CaptureControls.swift */; };
 /* End PBXBuildFile section */
 
@@ -51,10 +54,12 @@
 /* Begin PBXFileReference section */
 		0091450C6DAB95036CD41911 /* RingBufferTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingBufferTests.swift; sourceTree = "<group>"; };
 		05E432079065C73B7B1E32D1 /* PyramidEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PyramidEngine.swift; sourceTree = "<group>"; };
+		0B3AD9FFBF29B0A212DFED97 /* GIFEncoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GIFEncoderTests.swift; sourceTree = "<group>"; };
 		1DB30D361465BC3707A36A23 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		21DDD365B41175AFD3B7EB15 /* HannaH.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HannaH.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		23A1D1CF31DBF3599F5F67EF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		40333B14565566C073F61FF4 /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
+		50A3B923415FB345F14E5018 /* ScoresHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoresHUD.swift; sourceTree = "<group>"; };
 		69ADA517AB8B20588CB7A9DC /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		6AF7A086B9E3BD4A6A94252C /* MetalContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalContext.swift; sourceTree = "<group>"; };
 		6C94BB41968F487618653DE9 /* PreviewEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewEngine.swift; sourceTree = "<group>"; };
@@ -73,6 +78,7 @@
 		C0B4AFDA4F95B4DEB826B3E2 /* GameMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameMode.swift; sourceTree = "<group>"; };
 		C3E6D19D90117DB2F16B2274 /* Binomial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Binomial.swift; sourceTree = "<group>"; };
 		D0B272D40436AAF3388F3557 /* FrameRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameRing.swift; sourceTree = "<group>"; };
+		D504EB40C77F3989EBA4792D /* Beauty.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Beauty.swift; sourceTree = "<group>"; };
 		D81471BD99D0D6583DE9CCFE /* CameraPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreview.swift; sourceTree = "<group>"; };
 		DD4091E548C8385A83212D1E /* CameraConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraConfig.swift; sourceTree = "<group>"; };
 		E02BEBD1ABC11C599E1B9277 /* Oklab.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Oklab.metal; sourceTree = "<group>"; };
@@ -96,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				72C0B72143F6C191BC2E5D6D /* CoproductParityTests.swift */,
+				0B3AD9FFBF29B0A212DFED97 /* GIFEncoderTests.swift */,
 				0091450C6DAB95036CD41911 /* RingBufferTests.swift */,
 			);
 			path = HannaHTests;
@@ -152,6 +159,7 @@
 				23A1D1CF31DBF3599F5F67EF /* ContentView.swift */,
 				75CA522BB8E5AB979999F393 /* FingerprintOverlay.swift */,
 				791822C092F1075D21B0D9F6 /* PaletteRibbon.swift */,
+				50A3B923415FB345F14E5018 /* ScoresHUD.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -195,6 +203,7 @@
 		E58EA31B29E100C665B22DE4 /* Pyramid */ = {
 			isa = PBXGroup;
 			children = (
+				D504EB40C77F3989EBA4792D /* Beauty.swift */,
 				C3E6D19D90117DB2F16B2274 /* Binomial.swift */,
 				7B0DFDCA3869238AD1A410C2 /* Fingerprint.swift */,
 				69ADA517AB8B20588CB7A9DC /* Palette.swift */,
@@ -296,6 +305,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9D86F216A019969807784668 /* AppEnvironment.swift in Sources */,
+				C4C2A3CC428C87C8E6F00E11 /* Beauty.swift in Sources */,
 				2E1C32AC8D189B820AF3BAFF /* Binomial.swift in Sources */,
 				C480827FEB9845F0615150B9 /* CameraConfig.swift in Sources */,
 				D72571073EB59E6971172BD8 /* CameraManager.swift in Sources */,
@@ -321,6 +331,7 @@
 				AE60C7F31BDE6F2C29407E68 /* Preview.metal in Sources */,
 				6A3327EBF5B2742F35BCC7BA /* PreviewEngine.swift in Sources */,
 				3D348F5AAD02FD4E485ABE92 /* PyramidEngine.swift in Sources */,
+				E6B84CCE1C5EF87D47CED914 /* ScoresHUD.swift in Sources */,
 				9F3D41461C26BF5CC6D0AF15 /* Snap.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -330,6 +341,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0C96A2475B9973E81541ACDF /* CoproductParityTests.swift in Sources */,
+				060AB239B3A95F02D29C3BD7 /* GIFEncoderTests.swift in Sources */,
 				A9C27A13C3EF66CC323AAA26 /* RingBufferTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

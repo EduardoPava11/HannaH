@@ -9,6 +9,8 @@ final class AppEnvironment {
     var showPaletteRibbon: Bool = false
     var capturedSnapshot: CaptureSnapshot?
     var liveFingerprint: Fingerprint?
+    var liveScores: Beauty.Scores?
+    let targetBell: DyadicBell = DyadicBell(peakExp: 5)
     var lastError: String?
 
     let cameraManager: CameraManager

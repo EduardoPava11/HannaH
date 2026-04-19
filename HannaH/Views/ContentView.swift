@@ -18,6 +18,11 @@ struct ContentView: View {
 
             VStack {
                 HStack(alignment: .top) {
+                    if let scores = env.liveScores {
+                        ScoresHUD(scores: scores)
+                            .padding(.top, 40)
+                            .padding(.leading, 16)
+                    }
                     Spacer()
                     if env.showFingerprintOverlay {
                         FingerprintOverlay(fingerprint: env.liveFingerprint ?? .empty)
@@ -74,9 +79,13 @@ struct ContentView: View {
                     }
                     if let result {
                         await MainActor.run {
-                            env.liveFingerprint = Fingerprint(
+                            let fp = Fingerprint(
                                 indices: result.indices,
                                 palette: result.palette
+                            )
+                            env.liveFingerprint = fp
+                            env.liveScores = Beauty.scores(
+                                target: env.targetBell, fingerprint: fp
                             )
                         }
                     }
