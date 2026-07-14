@@ -38,6 +38,7 @@ library
     Hannah.Geom.GamutPolygon
     Hannah.Geom.Circles
     Hannah.Geom.Antipode
+    Hannah.Geom.Harmonic
     Hannah.Geom.MidCircleCascade
     Hannah.Geom.CubeSlice
     Hannah.Geom.Frames64

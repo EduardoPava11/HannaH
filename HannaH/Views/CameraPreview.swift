@@ -1,45 +1,37 @@
-import MetalKit
+@preconcurrency import AVFoundation
 import SwiftUI
+import UIKit
 
-/// SwiftUI wrapper around an MTKView that renders the current camera frame
-/// through `PreviewEngine`. The view is square (1:1) to match the 1024^2
-/// crop target.
+/// SwiftUI wrapper around `AVCaptureVideoPreviewLayer`. Binds directly
+/// to a running `AVCaptureSession`, so frames render as soon as the
+/// session starts — no Metal context, no frame copying.
+///
+/// The session is passed in by reference; this view doesn't own it.
 struct CameraPreview: UIViewRepresentable {
-    let engine: PreviewEngine
+    let session: AVCaptureSession
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(engine: engine)
-    }
-
-    func makeUIView(context: Context) -> MTKView {
-        let view = MTKView(frame: .zero, device: engine.metal.device)
-        view.framebufferOnly = true
-        view.colorPixelFormat = .bgra8Unorm
-        view.isPaused = false
-        view.enableSetNeedsDisplay = false
-        view.preferredFramesPerSecond = 30
-        view.contentMode = .scaleAspectFit
-        view.delegate = context.coordinator
+    func makeUIView(context: Context) -> PreviewContainer {
+        let view = PreviewContainer()
+        view.previewLayer.session = session
+        view.previewLayer.videoGravity = .resizeAspectFill
         return view
     }
 
-    func updateUIView(_ uiView: MTKView, context: Context) {
-        // Nothing reactive yet; engine.lastBuffer is pushed from the
-        // camera manager each frame.
+    func updateUIView(_ uiView: PreviewContainer, context: Context) {
+        if uiView.previewLayer.session !== session {
+            uiView.previewLayer.session = session
+        }
     }
 
-    @MainActor
-    final class Coordinator: NSObject, MTKViewDelegate {
-        let engine: PreviewEngine
-
-        init(engine: PreviewEngine) {
-            self.engine = engine
+    /// Layer-backed UIView so the preview layer fills the bounds on
+    /// layout. AVCaptureVideoPreviewLayer must be the view's backing
+    /// layer for correct sizing with a single layer in the tree.
+    final class PreviewContainer: UIView {
+        override class var layerClass: AnyClass {
+            AVCaptureVideoPreviewLayer.self
         }
-
-        func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
-
-        func draw(in view: MTKView) {
-            engine.draw(in: view)
+        var previewLayer: AVCaptureVideoPreviewLayer {
+            layer as! AVCaptureVideoPreviewLayer
         }
     }
 }

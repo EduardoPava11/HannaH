@@ -14,7 +14,13 @@ maintainer:         maxypava@gmail.com
 build-type:         Simple
 
 common warnings
-  ghc-options:      -Wall -Wunused-packages -Wincomplete-uni-patterns
+  ghc-options:      -Wall -Wincomplete-uni-patterns
+
+common pkgwarn
+  -- Library pins every dep it needs; executables share a common
+  -- dep pool for convenience. Apply -Wunused-packages only to the
+  -- library, where it is actionable.
+  ghc-options:      -Wunused-packages
 
 common deps
   default-language: Haskell2010
@@ -35,37 +41,57 @@ common deps
     , bytestring    >= 0.11  && < 0.13
     , binary        >= 0.8   && < 0.9
     , vector        >= 0.13  && < 0.14
+    , linear        >= 1.22  && < 1.24
 
 library
-  import:           warnings, deps
+  import:           warnings, pkgwarn, deps
   hs-source-dirs:   src
+  build-depends:
+      aeson         >= 2.1   && < 2.3
+    , containers    >= 0.6   && < 0.8
+    , text          >= 1.2   && < 2.2
   exposed-modules:
     Hannah.Sensor.Uncertainty
     Hannah.Sensor.Physics
     Hannah.Sensor.Noise
     Hannah.Sensor.Anscombe
+    Hannah.Sensor.Calibration
     Hannah.Bayer
     Hannah.Time
     Hannah.DNG
     Hannah.Pyramid
+    Hannah.Palette.AxisSplit
+    Hannah.Ring
     Hannah.Tesseract
+    Hannah.Tesseract5D
+    Hannah.Color
+    Hannah.Crop
+    Hannah.Preview
+    Hannah.Calibrate
+    Hannah.Histogram
+    Hannah.Frequency
+    Hannah.FrameInference
     Hannah.Palette
     Hannah.GIF
     Hannah.Pipeline
+    Hannah.Pipeline.Stages
     Hannah.Oklab
-    Hannah.Bayer.Dither
-    Hannah.ColorDouble
-    Hannah.ColorDouble.KMeans
-    Hannah.ColorDouble.PCA
-    Hannah.ColorDouble.Coproduct
-    Hannah.Fingerprint
-    Hannah.PaletteSpine
-    Hannah.Compose
+    Hannah.PaletteTesseract
+    Hannah.PaletteTesseract4Color
+    Hannah.PaletteSelector
+    Hannah.PaletteScheme
+    Hannah.PaletteScheme.Quantize
+    Hannah.PaletteScheme.Select
+    Hannah.PaletteScheme.Compose
+    Hannah.PaletteScheme.Snap
+    Hannah.PaletteScheme.Deviate
+    Hannah.PaletteScheme.Pad
+    Hannah.PaletteScheme.Bridge
+    Hannah.Harmonic
+    Hannah.Channel
     Hannah.BinomialBeauty
-    Hannah.FingerprintHistogram
     Hannah.BinomialEMD
     Hannah.BirkhoffBinomial
-    Hannah.MapElitesBinomial
     Hannah.Laws.Physics
     Hannah.Laws.Noise
     Hannah.Laws.Uncertainty
@@ -74,12 +100,17 @@ library
     Hannah.Laws.Pyramid
     Hannah.Laws.Palette
     Hannah.Laws.Pipeline
+    Hannah.Laws.Calibration
     Hannah.Laws.Oklab
-    Hannah.Laws.BayerDither
-    Hannah.Laws.ColorDouble
-    Hannah.Laws.Fingerprint
-    Hannah.Laws.PaletteSpine
+    Hannah.Laws.PaletteTesseract
+    Hannah.Laws.PaletteScheme
+    Hannah.Laws.Channel
     Hannah.Laws.BinomialBeauty
+    Hannah.Laws.BayerIndependence
+    Hannah.Laws.CalibrationInvariance
+    Hannah.Laws.CertaintyMonotone
+    Hannah.Laws.FrameInference
+    Hannah.Laws.PaletteSelector
   build-depends:
       JuicyPixels   >= 3.3   && < 3.4
     , QuickCheck    >= 2.14  && < 2.16

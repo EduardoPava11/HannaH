@@ -6,6 +6,7 @@ pub mod gamut;
 pub mod circles;
 pub mod antipode;
 pub mod cube_slice;
+pub mod harmonic;
 pub mod metrics;
 
 pub use chrom_plane::*;
@@ -13,4 +14,5 @@ pub use gamut::*;
 pub use circles::*;
 pub use antipode::*;
 pub use cube_slice::*;
+pub use harmonic::*;
 pub use metrics::*;

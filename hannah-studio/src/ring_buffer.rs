@@ -1,9 +1,23 @@
 //! Rolling 4-frame ring buffer + REC state machine.
 //!
 //! This is the central UX abstraction of the iPhone app: every tick a
-//! new synthetic "camera frame" arrives and its 16x16 × 64-color
+//! new synthetic "camera frame" arrives and its 16×16 × 64-colour
 //! fingerprint is emitted to the preview. Tapping REC arms capture;
 //! capture actually begins on the *next* ring-cycle boundary.
+//!
+//! ### Clocking the three spec paths
+//!
+//! The ring is also the clock that drives the three named pipeline
+//! paths in `docs/harmonic-journey-paths.md`:
+//!
+//! | Path | Entry (Haskell spec)                    | Widget                       | Cadence                |
+//! |------|-----------------------------------------|------------------------------|------------------------|
+//! | A    | `Hannah.PaletteJourney.buildJourney`    | `widgets/journey_tree.rs`    | once per frame (20 Hz) |
+//! | B    | `Hannah.PaletteJourney.buildBoxVotes`   | `widgets/palette_cone_view.rs` | once per 4-frame cycle (5 Hz) |
+//! | C    | `Hannah.PaletteSpine.buildGlobalPalette`| `widgets/walsh_spectrum.rs`  | once per 16-group capture |
+//!
+//! `frame_in_cycle == 0` is the synchronisation edge for Path B;
+//! `RecState::Done` is the terminal edge for Path C.
 
 use crate::geom::{CubeAxis, FrameDesc};
 

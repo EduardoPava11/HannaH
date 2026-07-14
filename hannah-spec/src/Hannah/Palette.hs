@@ -1,77 +1,70 @@
--- | 4D palette: K-means over (R, G, B, T) in Euclidean distance.
--- For the v0 spec we use raw channel space; a future revision can swap
--- in OkLab-for-color + scaled-T.
+-- | Dual-representation palette: authoritative T4D (R, G, B, T) plus a
+-- derived Oklab cache.  Used by 'Hannah.GIF' for the final global
+-- color table (T is dropped on encode) and by perceptual-distance
+-- consumers (BoxVotes, BinomialBeauty).
+--
+-- K-means and Euclidean-4D helpers that used to live here were
+-- deleted on 2026-04-21 as part of the "align the legacy" cleanup.
+-- Palette-building now goes exclusively through
+-- "Hannah.PaletteScheme" (DSL) + "Hannah.PaletteScheme.Bridge" (to
+-- this @Palette@ type).
 module Hannah.Palette
-  ( Palette (..)
-  , Indices
-  , PaletteMethod (..)
-  , kmeans
-  , kmeansStep
-  , totalError
-  , assign
-  , dist4
+  ( Palette
+  , paletteT4D
+  , paletteOklab
+  , paletteCentroids
+  , paletteSize
+  , mkPalette
+  , mkPaletteList
+  , singletonPalette
+  , t4dToOklab
   ) where
 
 import qualified Data.Vector as V
+
+import Hannah.Oklab (LinRGB (..), Oklab, linearToOklab)
 import Hannah.Tesseract
 
-data PaletteMethod = KMeans4D | MedianCut4D
+-- | A palette with synchronized T4D and Oklab representations.
+-- Constructor hidden; use 'mkPalette' / 'mkPaletteList'.
+data Palette = Palette
+  { paletteT4D   :: !(V.Vector (T4D Double))
+  , paletteOklab :: !(V.Vector Oklab)
+  }
   deriving (Eq, Show)
 
-newtype Palette = Palette { paletteCentroids :: V.Vector (T4D Double) }
-  deriving (Eq, Show)
+-- | Legacy accessor name used by callers that were written against
+-- the mono-T4D version of 'Palette'.
+paletteCentroids :: Palette -> V.Vector (T4D Double)
+paletteCentroids = paletteT4D
 
-type Indices = V.Vector Int
+paletteSize :: Palette -> Int
+paletteSize = V.length . paletteT4D
 
-dist4 :: T4D Double -> T4D Double -> Double
-dist4 (T4D r1 g1 b1 t1) (T4D r2 g2 b2 t2) =
-  let dr = r1 - r2
-      dg = g1 - g2
-      db = b1 - b2
-      dt = t1 - t2
-  in sqrt (dr * dr + dg * dg + db * db + dt * dt)
+-- | Build a palette from a vector of T4D points.  Oklab cache is
+-- computed once via 't4dToOklab'.  R, G, B are clamped to @[0, 1]@
+-- before the sRGB->Oklab conversion.
+mkPalette :: V.Vector (T4D Double) -> Palette
+mkPalette t4d = Palette t4d (V.map t4dToOklab t4d)
 
-assign :: V.Vector (T4D Double) -> V.Vector (T4D Double) -> V.Vector Int
-assign points cents =
-  V.map (\p -> V.minIndex (V.map (dist4 p) cents)) points
+mkPaletteList :: [T4D Double] -> Palette
+mkPaletteList = mkPalette . V.fromList
 
-kmeansStep
-  :: V.Vector (T4D Double)
-  -> V.Vector (T4D Double)
-  -> (V.Vector (T4D Double), V.Vector Int)
-kmeansStep points cents =
-  let assigns  = assign points cents
-      newCents = V.generate (V.length cents) $ \k ->
-        let pts = V.ifilter (\i _ -> assigns V.! i == k) points
-        in if V.null pts then cents V.! k else mean4 pts
-  in (newCents, assigns)
+singletonPalette :: T4D Double -> Palette
+singletonPalette = mkPalette . V.singleton
 
-mean4 :: V.Vector (T4D Double) -> T4D Double
-mean4 v =
-  let n  = fromIntegral (V.length v)
-      s0 = T4D 0 0 0 0
-      s  = V.foldl' add4 s0 v
-  in T4D (t4R s / n) (t4G s / n) (t4B s / n) (t4T s / n)
+-- | Project a T4D sRGB+T point onto Oklab.  Oklab is a purely
+-- perceptual color space with no time axis, so the T coordinate is
+-- dropped here.
+t4dToOklab :: T4D Double -> Oklab
+t4dToOklab (T4D r g b _t) =
+  let clamp = max 0 . min 1
+      lin = LinRGB (srgbDecode (clamp r))
+                   (srgbDecode (clamp g))
+                   (srgbDecode (clamp b))
+  in linearToOklab lin
 
-add4 :: T4D Double -> T4D Double -> T4D Double
-add4 (T4D r1 g1 b1 t1) (T4D r2 g2 b2 t2) =
-  T4D (r1 + r2) (g1 + g2) (b1 + b2) (t1 + t2)
-
--- Run Lloyd's algorithm up to nIter iterations or convergence.
-kmeans
-  :: Int
-  -> V.Vector (T4D Double)
-  -> V.Vector (T4D Double)
-  -> (Palette, Indices)
-kmeans nIter points cents0 = go nIter cents0
-  where
-    go 0 c =
-      let (_, a) = kmeansStep points c in (Palette c, a)
-    go n c =
-      let (c', a) = kmeansStep points c
-          done    = V.and (V.zipWith (\x y -> dist4 x y < 1e-6) c c')
-      in if done then (Palette c', a) else go (n - 1) c'
-
-totalError :: V.Vector (T4D Double) -> Palette -> Indices -> Double
-totalError pts (Palette cs) idx =
-  V.sum (V.zipWith (\p i -> dist4 p (cs V.! i)) pts idx)
+srgbDecode :: Double -> Double
+srgbDecode c
+  | c <= 0.04045 = c / 12.92
+  | otherwise    = ((c + 0.055) / 1.055) ** 2.4

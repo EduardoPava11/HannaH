@@ -12,6 +12,7 @@ import Hannah.Geom.Circles
 import Hannah.Geom.CubeSlice
 import Hannah.Geom.Frames64
 import Hannah.Geom.GamutPolygon
+import Hannah.Geom.Harmonic
 import Hannah.Geom.Metrics
 import Hannah.Geom.MidCircleCascade
 import Hannah.Oklab
@@ -47,6 +48,22 @@ laws =
      property prop_polarRoundtrip)
   , ("M4: toDegrees · toRadians = id",
      property prop_degRadRoundtrip)
+  , ("H1: Walsh–Hadamard Parseval (unnormalized)",
+     withMaxSuccess 25 prop_walshParseval)
+  , ("H2: Walsh involution = N * identity",
+     withMaxSuccess 25 prop_walshInvolution)
+  , ("H3: Haar inverse round-trips",
+     withMaxSuccess 25 prop_haarRoundtrip)
+  , ("H4: SymmetricSplit split/collapse round-trip",
+     property prop_symmetricSplitCollapse)
+  , ("H5: antipodePair = splitChildren . antipodeAsSplit (in RGB)",
+     property prop_antipodeSubsumes)
+  , ("H6: sliceBits/assembleBits round-trip (default layout)",
+     property prop_bitsRoundtrip)
+  , ("H7: defaultLayout addresses 256 leaves",
+     property prop_layoutCardinality)
+  , ("H8: shConeEmpty has zero mass / axis / half-angle pi/2",
+     property prop_shConeEmpty)
   ]
 
 -- | Keep the test lightness strictly inside (0,1) so the gamut is
@@ -171,3 +188,77 @@ prop_polarRoundtrip =
 prop_degRadRoundtrip :: Property
 prop_degRadRoundtrip = forAll (choose (-360, 360)) $ \d ->
   abs (d - toDegrees (toRadians d)) < 1e-12
+
+-- --- Harmonic laws -----------------------------------------------------
+
+genPow2 :: Gen Int
+genPow2 = (2 ^) <$> choose (1 :: Int, 4)
+
+genSignalV3 :: Int -> Gen (V.Vector (V3 Double))
+genSignalV3 n = V.fromList <$> vectorOf n
+  (V3 <$> choose (-1, 1) <*> choose (-1, 1) <*> choose (-1, 1))
+
+v3close :: Double -> V3 Double -> V3 Double -> Bool
+v3close eps (V3 a1 a2 a3) (V3 b1 b2 b3) =
+  abs (a1 - b1) < eps && abs (a2 - b2) < eps && abs (a3 - b3) < eps
+
+sqNormV3 :: V3 Double -> Double
+sqNormV3 (V3 a b c) = a*a + b*b + c*c
+
+prop_walshParseval :: Property
+prop_walshParseval = forAll genPow2 $ \n -> forAll (genSignalV3 n) $ \v ->
+  let WalshCoeffs w = walshForward v
+      lhs = V.sum (V.map sqNormV3 w)
+      rhs = fromIntegral n * V.sum (V.map sqNormV3 v)
+  in abs (lhs - rhs) < 1e-6 * (1 + abs rhs)
+
+prop_walshInvolution :: Property
+prop_walshInvolution = forAll genPow2 $ \n -> forAll (genSignalV3 n) $ \v ->
+  let v'        = walshInverse (walshForward v)
+      nd        = fromIntegral n :: Double
+      expected  = V.map (fmap (nd *)) v
+  in V.and (V.zipWith (v3close 1e-9) v' expected)
+
+prop_haarRoundtrip :: Property
+prop_haarRoundtrip = forAll genPow2 $ \n -> forAll (genSignalV3 n) $ \v ->
+  let v' = haarInverse (haarForward v)
+  in V.and (V.zipWith (v3close 1e-9) v' v)
+
+prop_symmetricSplitCollapse :: Property
+prop_symmetricSplitCollapse =
+  forAll genRGB $ \c -> forAll genRGB $ \d ->
+    let ss    = SymmetricSplit c d :: SymmetricSplit (V3 Double)
+        kids  = splitChildren ss
+        ss'   = collapseChildren kids
+    in v3close 1e-12 (ssCenter ss') (ssCenter ss)
+    && v3close 1e-12 (ssDetail ss') (ssDetail ss)
+
+prop_antipodeSubsumes :: Property
+prop_antipodeSubsumes =
+  forAll (choose (0.05, 0.95)) $ \t ->
+  forAll (choose (-0.2, 0.2)) $ \uu ->
+  forAll (choose (-0.2, 0.2)) $ \vv ->
+    let pc         = PlaneCoord t uu vv
+        (aPC, bPC) = antipodePair pc
+        (aR,  bR)  = splitChildren (antipodeAsSplit pc)
+    in v3close 1e-9 aR (unprojectRGB aPC)
+    && v3close 1e-9 bR (unprojectRGB bPC)
+
+prop_bitsRoundtrip :: Property
+prop_bitsRoundtrip =
+  forAll (choose (0 :: Int, 255)) $ \c ->
+    let l  = defaultLayout
+        dc = DyadicCode c
+    in assembleBits l (sliceBits l dc) == dc
+
+prop_layoutCardinality :: Property
+prop_layoutCardinality =
+  property (layoutCardinality defaultLayout == 256)
+
+prop_shConeEmpty :: Property
+prop_shConeEmpty = forAll (elements [White, Black]) $ \o ->
+  let c = shConeEmpty o
+  in shBand0 c == 0
+  && shWeight c == 0
+  && v3close 1e-12 (shConeAxis c) (V3 0 0 0)
+  && abs (shConeHalfAngle c - pi / 2) < 1e-12

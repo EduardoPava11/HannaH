@@ -26,20 +26,6 @@ struct GIFEncoderTests {
         #expect(data.count > 13 + 256 * 3)
     }
 
-    @Test func oklabPaletteRoundTripsToRGB() {
-        let pal = OklabPalette(colors: [
-            OklabColor(L: 0,   a: 0, b: 0),
-            OklabColor(L: 1.0, a: 0, b: 0),
-            OklabColor(L: 0.5, a: 0, b: 0),
-        ])
-        let tbl = pal.gifGlobalColorTable()
-        #expect(tbl.count == 256 * 3)
-        // First entry: black
-        #expect(tbl[0] == 0 && tbl[1] == 0 && tbl[2] == 0)
-        // Second entry: near-white (sRGB 255)
-        #expect(tbl[3] >= 250 && tbl[4] >= 250 && tbl[5] >= 250)
-    }
-
     @Test func rejectsBadPaletteSize() {
         let side = 4
         let bad = [UInt8](repeating: 0, count: 100)

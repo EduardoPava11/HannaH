@@ -1,17 +1,15 @@
 -- | Laws for the binomial-beauty aesthetic scoring.
+--
+-- Rewritten on 2026-04-21 to drive the scorers with synthetic count
+-- vectors directly (the former fingerprint pipeline was deleted).
 module Hannah.Laws.BinomialBeauty (laws) where
 
 import Test.QuickCheck
 import qualified Data.Vector as V
-import Hannah.Bayer.Dither (bayer2)
+
 import Hannah.BinomialBeauty
 import Hannah.BinomialEMD
-import Hannah.BirkhoffBinomial (orderB, complexityB)
-import Hannah.ColorDouble (paletteSize)
-import Hannah.ColorDouble.Coproduct (CatCoproduct (..))
-import Hannah.Fingerprint (extractFingerprint, fpPalette)
-import Hannah.FingerprintHistogram (colorCounts)
-import Hannah.Oklab
+import Hannah.BirkhoffBinomial
 
 laws :: [(String, Property)]
 laws =
@@ -27,26 +25,32 @@ laws =
      withMaxSuccess 50 prop_emdMetric)
   , ("emd1D is symmetric (Bi4')",
      withMaxSuccess 50 prop_emdSymmetric)
-  , ("colorCounts sums to 256 (cell count)",
-     withMaxSuccess 3 prop_countsSum256)
-  , ("colorCounts length = palette size",
-     withMaxSuccess 3 prop_countsLength)
-  , ("orderB, complexityB are in [0,1]",
-     withMaxSuccess 3 prop_scoresInRange)
+  , ("orderScoreFromCounts lies in [0, 1]",
+     withMaxSuccess 30 prop_orderInRange)
+  , ("complexityBFromCounts lies in [0, 1]",
+     withMaxSuccess 30 prop_complexityInRange)
+  , ("birkhoffBFromCounts agrees with separate order/complexity",
+     withMaxSuccess 30 prop_birkhoffAgreement)
   ]
 
--- A small synthetic 1024x1024 Oklab frame (constant color) is enough for
--- structural invariants. Full beauty ranking is covered in smoke tests.
-constFrame :: Oklab -> Plane Oklab
-constFrame c = planeGenerate 1024 1024 (\_ _ -> c)
-
-genOklab :: Gen Oklab
-genOklab = Oklab <$> choose (0.1, 0.9)
-                 <*> choose (-0.2, 0.2)
-                 <*> choose (-0.2, 0.2)
+-- ---------- Generators ---------------------------------------------
 
 genPeak :: Gen Int
 genPeak = choose (1, 8)
+
+-- | Palette-color count vector for 64 entries summing to 256.
+-- Matches the shape the former 'Fingerprint' path produced.
+genCounts64 :: Gen (V.Vector Int)
+genCounts64 = do
+  raw <- vectorOf 64 (choose (0, 16 :: Int))
+  let s = sum raw
+  -- Scale to sum 256 (+/- 1 rounding slop).
+  let scaled =
+        if s == 0
+          then replicate 64 4
+          else map (\c -> max 0 (round (fromIntegral c * 256.0 / fromIntegral s :: Double)))
+                   raw
+  pure (V.fromList scaled)
 
 genPmfPair :: Gen (V.Vector Double, V.Vector Double)
 genPmfPair = do
@@ -56,6 +60,8 @@ genPmfPair = do
   let na = normalize (V.fromList a)
       nb = normalize (V.fromList b)
   pure (na, nb)
+
+-- ---------- Laws ---------------------------------------------------
 
 prop_shapePalindromic :: Property
 prop_shapePalindromic = forAll genPeak $ \n ->
@@ -82,19 +88,21 @@ prop_emdSymmetric :: Property
 prop_emdSymmetric = forAll genPmfPair $ \(p, q) ->
   abs (emd1D p q - emd1D q p) < 1e-9
 
-prop_countsSum256 :: Property
-prop_countsSum256 = forAll genOklab $ \c ->
-  let fp = extractFingerprint bayer2 CatCoproduct (constFrame c)
-  in V.sum (colorCounts fp) == 256
+prop_orderInRange :: Property
+prop_orderInRange = forAll genCounts64 $ \counts ->
+  let o = orderScoreFromCounts (DyadicBell 5) counts
+  in o >= 0 && o <= 1
 
-prop_countsLength :: Property
-prop_countsLength = forAll genOklab $ \c ->
-  let fp = extractFingerprint bayer2 CatCoproduct (constFrame c)
-  in V.length (colorCounts fp) == paletteSize (fpPalette fp)
+prop_complexityInRange :: Property
+prop_complexityInRange = forAll genCounts64 $ \counts ->
+  let c = complexityBFromCounts counts
+  in c >= 0 && c <= 1
 
-prop_scoresInRange :: Property
-prop_scoresInRange = forAll genOklab $ \c ->
-  let fp = extractFingerprint bayer2 CatCoproduct (constFrame c)
-      o  = orderB (DyadicBell 5) fp
-      k  = complexityB fp
-  in o >= 0 && o <= 1 && k >= 0 && k <= 1
+prop_birkhoffAgreement :: Property
+prop_birkhoffAgreement = forAll genCounts64 $ \counts ->
+  let (m, o, c) = birkhoffBFromCounts (DyadicBell 5) counts
+      o' = orderBFromCounts (DyadicBell 5) counts
+      c' = complexityBFromCounts counts
+  in abs (o - o') < 1e-12
+  && abs (c - c') < 1e-12
+  && abs (m - o / max c 1e-6) < 1e-12

@@ -5,6 +5,11 @@
 -- 180\xB0 apart on the mid circle @r_mid(t)@ at angles @theta@ and
 -- @theta + pi@. In general @K@ children can be placed at equal angular
 -- spacing; this module returns both specializations.
+--
+-- This is the planar, lightness-fixed degenerate of the general
+-- harmonic construction in "Hannah.Geom.Harmonic":
+-- @antipodePair pc@ equals @splitChildren (antipodeAsSplit pc)@ in
+-- linear RGB, and the corresponding 'SHCone' has band-2 spread zero.
 module Hannah.Geom.Antipode
   ( antipodePair
   , antipodeK

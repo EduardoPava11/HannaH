@@ -1,7 +1,21 @@
+# Haskell
 dist-newstyle/
-.DS_Store
+*.hi
+*.o
+
+# Swift / Xcode
 build/
-*.xcodeproj/xcuserdata/
-*.xcworkspace/xcuserdata/
+.build/
 DerivedData/
 xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Rust
+target/
+
+# Python
+__pycache__/
+
+# macOS
+.DS_Store

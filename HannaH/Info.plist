@@ -21,9 +21,9 @@
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>NSCameraUsageDescription</key>
-	<string>HannaH needs the camera to capture 64 frames at 1024x1024 for the pyramid-double GIF pipeline.</string>
+	<string>HannaH captures two raw DNG photos and turns them into an animated GIF. All processing happens on-device — no pixels leave your phone.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>HannaH saves rendered GIFs to your photo library when you tap share.</string>
+	<string>HannaH saves rendered GIFs to your photo library when you tap Save.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

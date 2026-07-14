@@ -22,6 +22,9 @@ targets:
     platform: iOS
     sources:
       - path: HannaH
+      - path: HannaH/Resources/Fixtures
+        buildPhase: resources
+        type: folder
     info:
       path: HannaH/Info.plist
       properties:
@@ -34,10 +37,10 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         NSCameraUsageDescription: >-
-          HannaH needs the camera to capture 64 frames at 1024x1024 for the
-          pyramid-double GIF pipeline.
+          HannaH captures two raw DNG photos and turns them into an animated
+          GIF. All processing happens on-device — no pixels leave your phone.
         NSPhotoLibraryAddUsageDescription: >-
-          HannaH saves rendered GIFs to your photo library when you tap share.
+          HannaH saves rendered GIFs to your photo library when you tap Save.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hannah.app

@@ -16,7 +16,6 @@ data CliOpts = CliOpts
   , cliDelta    :: !Double
   , cliEstimator :: !EstimatorChoice
   , cliLevel    :: !Level
-  , cliKIter    :: !Int
   }
 
 data EstimatorChoice = Poisson | Effective !Double | Heisenberg
@@ -35,7 +34,6 @@ parser = CliOpts
   <*> option auto (long "delta" <> metavar "SECONDS" <> value 0.10 <> help "inter-capture delta t")
   <*> estimatorParser
   <*> levelParser
-  <*> option auto (long "kmeans-iter" <> metavar "N" <> value 16)
 
 estimatorParser :: Parser EstimatorChoice
 estimatorParser =
@@ -64,9 +62,8 @@ main = do
   dngA <- either die pure ea
   dngB <- either die pure eb
   let cfg = defaultConfig
-              { cfgEstimator  = estimatorOf (cliEstimator opts)
-              , cfgLevel      = cliLevel    opts
-              , cfgKMeansIter = cliKIter    opts
+              { cfgEstimator = estimatorOf (cliEstimator opts)
+              , cfgLevel     = cliLevel    opts
               }
   case runPipeline cfg dngA dngB (cliDelta opts) of
     Left err   -> die err

@@ -2,9 +2,14 @@
 
 mod animation;
 mod app;
+mod axis_split;
 mod geom;
+mod palette_cascade;
 mod phone;
+mod pyramid;
+mod reconstruct;
 mod ring_buffer;
+mod synth_camera;
 mod theme;
 mod views;
 mod widgets;

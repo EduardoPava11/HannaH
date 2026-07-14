@@ -11,6 +11,8 @@ module Hannah.DNG
   , writeTestDNG
   , SensorMeta (..)
   , defaultSensorMeta
+    -- * Phase 3: merge in calibration
+  , applyCalibration
   ) where
 
 import qualified Data.ByteString      as BS
@@ -21,8 +23,13 @@ import           Data.Word
 import qualified Data.Vector.Unboxed  as VU
 import           Data.Bits ((.&.))
 
-import Hannah.Bayer           (CFAPattern (..))
-import Hannah.Sensor.Noise    (NoiseProfile (..))
+import qualified Data.Map.Strict           as Map
+
+import Hannah.Bayer                     (CFAPattern (..))
+import Hannah.Sensor.Calibration
+import Hannah.Sensor.Noise              (NoiseProfile (..))
+import Hannah.Sensor.Physics            (Channel (..))
+import Hannah.Sensor.Uncertainty        (uValue)
 
 -- Full per-capture metadata plus raw photosite buffer.
 data DNGFrame = DNGFrame
@@ -218,3 +225,45 @@ tagLong t v = do
 
 _maskHiLo :: Word16 -> Word16
 _maskHiLo w = w .&. 0xFFFF
+
+-- ---------------------------------------------------------------------
+-- Phase 3: apply calibration
+-- ---------------------------------------------------------------------
+
+-- | Merge a calibration bundle into a 'DNGFrame', overriding fields
+-- that the bundle supplies and leaving the rest untouched. A
+-- @Nothing@ bundle is the identity (byte-preserving).
+--
+-- Override precedence per field: bundle value when present, otherwise
+-- the existing 'DNGFrame' value. Per-channel black / white maps in the
+-- bundle are collapsed to a single scalar via the Bayer pattern's
+-- primary R channel, matching the current 'DNGFrame' shape where
+-- black and white are scalars. (Per-channel black / white is tracked
+-- as deferred work; today the Beta-Binomial bundle captures them per
+-- channel but the pipeline consumes a scalar.)
+applyCalibration :: Maybe CalibrationBundle -> DNGFrame -> DNGFrame
+applyCalibration Nothing       dng = dng
+applyCalibration (Just bundle) dng =
+  let iso       = dngISO dng
+      isoCal    = lookupIso iso bundle
+      gain'     = maybe (dngAnalogGain dng)
+                        (uValue . icAnalogGain)
+                        isoCal
+      blackR    = lookupBlackLevel R bundle (dngBlackLevel dng)
+      whiteR    = lookupWhiteLevel R bundle (dngWhiteLevel dng)
+      noiseFor ch fallback = case isoCal of
+        Just ic -> case Map.lookup ch (icNoise ic) of
+                     Just bnp -> NoiseProfile
+                                   (fst (bnpCi95Alpha bnp))
+                                   (fst (bnpCi95Beta  bnp))
+                     Nothing  -> fallback
+        Nothing -> fallback
+  in dng
+       { dngAnalogGain = gain'
+       , dngBlackLevel = blackR
+       , dngWhiteLevel = whiteR
+       , dngNoiseR     = noiseFor R  (dngNoiseR  dng)
+       , dngNoiseGr    = noiseFor Gr (dngNoiseGr dng)
+       , dngNoiseGb    = noiseFor Gb (dngNoiseGb dng)
+       , dngNoiseB     = noiseFor B  (dngNoiseB  dng)
+       }

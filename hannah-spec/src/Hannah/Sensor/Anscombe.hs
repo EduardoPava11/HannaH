@@ -5,7 +5,18 @@ module Hannah.Sensor.Anscombe
   , anscombeInv
   , anscombeG
   , anscombeGInv
+    -- * Pipeline mode (Phase 0 slot; wired in Phase 7)
+  , AnscombeMode (..)
   ) where
+
+-- | Whether 'Hannah.Time.estimateT' applies the generalized Anscombe
+-- transform before running the MLE. Default 'AnscombeOff' matches the
+-- existing pipeline byte-for-byte; 'AnscombeOn' is the standard
+-- preconditioner for Poisson+Gaussian NN denoisers.
+data AnscombeMode
+  = AnscombeOff
+  | AnscombeOn
+  deriving (Eq, Show)
 
 -- Standard Anscombe: for X ~ Poisson(lambda), Var(2*sqrt(X + 3/8)) ~= 1.
 anscombe :: Double -> Double
